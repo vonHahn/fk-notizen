@@ -1,0 +1,14 @@
+{
+  "name": "Förderkompass Notizen",
+  "short_name": "FK-Notizen",
+  "description": "Notizen am iPad schreiben und verschlüsselt für den Förderkompass exportieren",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#256387",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
