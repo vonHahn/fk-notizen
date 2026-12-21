@@ -7,7 +7,7 @@
 // Prüfwert, damit Tippfehler beim Export auffallen.
 "use strict";
 
-const APP_VERSION = "1.2.0";   // 1.1: Formatierung (K2b); 1.2: Anhänge (K2c)
+const APP_VERSION = "1.2.1";   // 1.1: Formatierung (K2b); 1.2: Anhänge (K2c); 1.2.1: Hänger bei langen Texten
 const FORMAT = "fk-notizen";
 const FORMAT_V = 1;            // Pakete ohne Anhänge
 const FORMAT_V_ANHANG = 2;     // Pakete mit Anhängen (ältere PC-Versionen lehnen sie ab)
@@ -370,11 +370,23 @@ function setzeFelder(w) {
   $("anhangFehler").textContent = "";
   zeigeAnhaenge();
 }
-function entwurfSichern() {
+// 1.2.1: Der Entwurf wird nicht mehr bei jedem Tastendruck komplett
+// aufbereitet und gespeichert (bei langen Texten blockierte das die Eingabe),
+// sondern erst nach einer kurzen Tipp-Pause – und sofort beim Verlassen der App.
+let entwurfTimer = null;
+function entwurfSofortSichern() {
+  clearTimeout(entwurfTimer); entwurfTimer = null;
   if (bearbeiteId) return;   // beim Bearbeiten keinen Entwurf überschreiben
   try { localStorage.setItem(K_ENTWURF, JSON.stringify(feldwerte())); } catch (e) { /* egal */ }
 }
+function entwurfSichern() {
+  if (bearbeiteId) return;
+  clearTimeout(entwurfTimer);
+  entwurfTimer = setTimeout(entwurfSofortSichern, 1000);
+}
+function entwurfVerwerfen() { clearTimeout(entwurfTimer); entwurfTimer = null; }
 function formularLeeren() {
+  entwurfVerwerfen();   // sonst schreibt ein wartender Timer den alten Entwurf zurück
   bearbeiteId = null;
   setzeFelder({});
   localStorage.removeItem(K_ENTWURF);
@@ -650,8 +662,30 @@ window.addEventListener("load", async () => {
     const t = e.clipboardData && e.clipboardData.getData("text/plain");
     if (t == null) return;
     e.preventDefault();
-    document.execCommand("insertText", false, t);
+    // 1.2.1: Mehrzeiligen Text als fertige Absätze in einem Schritt einsetzen –
+    // insertText mit vielen Zeilenumbrüchen ist in Safari sehr langsam.
+    if (t.includes("\n")) document.execCommand("insertHTML", false, textZuHtml(t.replace(/\r\n?/g, "\n")));
+    else document.execCommand("insertText", false, t);
   });
+  // 1.2.1: Beim Verlassen der App Entwurf sofort sichern; beim Zurückkehren
+  // das Textfeld neu aktivieren (iPadOS verliert sonst manchmal die Tastatureingabe).
+  let warImText = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      warImText = document.activeElement === $("text");
+      entwurfSofortSichern();
+    } else if (warImText) {
+      const t = $("text");
+      const sel = window.getSelection();
+      const r = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+      t.blur();
+      setTimeout(() => {
+        t.focus();
+        if (r && t.contains(r.startContainer)) { sel.removeAllRanges(); sel.addRange(r); }
+      }, 50);
+    }
+  });
+  window.addEventListener("pagehide", entwurfSofortSichern);
   $("exportieren").addEventListener("click", exportieren);
   $("bestJa").addEventListener("click", () => bestaetigt(true));
   $("bestNein").addEventListener("click", () => bestaetigt(false));

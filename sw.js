@@ -1,7 +1,7 @@
 // Service Worker der Notizen-PWA: alle Dateien beim Installieren speichern,
 // danach zuerst aus dem Speicher liefern (offline-fähig).
 // Bei jeder Code-Änderung CACHE hochzählen, sonst bekommt das iPad das Update nicht.
-const CACHE = "fk-notizen-v3";   // v3: K2c Anhänge
+const CACHE = "fk-notizen-v4";   // v3: K2c Anhänge; v4: 1.2.1 Hänger bei langen Texten
 const FILES = [
   "./", "./index.html", "./app.js", "./manifest.json",
   "./icon-180.png", "./icon-512.png"
