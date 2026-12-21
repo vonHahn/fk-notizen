@@ -41,8 +41,27 @@
   #liste li:first-child { border-top:none; }
   .kopf { font-weight:600; }
   .art { color:var(--blau); font-weight:400; }
-  .text { white-space:pre-wrap; margin:4px 0; color:#333; }
+  .editor { min-height:160px; padding:8px; border:1px solid #bbb; border-radius:8px;
+            background:#fff; font-size:17px; line-height:1.4; outline:none; }
+  .editor:focus { border-color:var(--blau); }
+  .editor ul, .editor ol { margin:4px 0; padding-left:26px; }
+  .editor p { margin:0; }
+  #werkzeuge { display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 6px; }
+  #werkzeuge button { margin:0; padding:6px 12px; font-size:16px; min-width:44px;
+                      background:#fff; color:var(--blau); }
+  #werkzeuge button.an { background:var(--blau); color:#fff; }
+  .eintrag { cursor:pointer; }
+  .text { margin:4px 0; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #liste button { font-size:15px; padding:6px 12px; margin-top:4px; }
+  #anhaengeListe { list-style:none; padding:0; margin:6px 0 0; }
+  #anhaengeListe li { display:flex; align-items:center; gap:10px; padding:4px 0; }
+  #anhaengeListe img, #anhaengeListe .sym { width:48px; height:48px; border-radius:6px;
+                      object-fit:cover; background:#eef2f5; flex:none; }
+  #anhaengeListe .sym { display:flex; align-items:center; justify-content:center;
+                        font-size:13px; font-weight:600; color:var(--blau); }
+  #anhaengeListe .aname { flex:1; font-size:15px; overflow:hidden; text-overflow:ellipsis; }
+  #anhaengeListe button { margin:0; font-size:15px; padding:6px 12px; }
+  .unsichtbar { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
   .fuss { color:#888; font-size:13px; text-align:center; margin:16px 0; }
   [hidden] { display:none !important; }
 </style>
@@ -61,7 +80,27 @@
       <select id="art"></select></div>
   </div>
   <label for="text">Text *</label>
-  <textarea id="text"></textarea>
+  <div id="werkzeuge">
+    <button type="button" data-cmd="bold" title="Fett"><b>F</b></button>
+    <button type="button" data-cmd="italic" title="Kursiv"><i>K</i></button>
+    <button type="button" data-cmd="underline" title="Unterstrichen"><u>U</u></button>
+    <button type="button" data-cmd="insertUnorderedList" title="Aufzählung">•&nbsp;Liste</button>
+    <button type="button" data-cmd="insertOrderedList" title="Nummerierung">1.&nbsp;Liste</button>
+  </div>
+  <div id="text" class="editor" contenteditable="true" role="textbox" aria-multiline="true"
+       autocapitalize="sentences"></div>
+  <label>Anhänge</label>
+  <div>
+    <button type="button" id="anhangFoto" class="zweit">Foto aufnehmen</button>
+    <button type="button" id="anhangDatei" class="zweit">Foto / PDF anhängen</button>
+  </div>
+  <input id="dateiKamera" type="file" accept="image/*" capture="environment" class="unsichtbar">
+  <input id="dateiWahl" type="file" accept="image/*,application/pdf,.pdf" multiple class="unsichtbar">
+  <p class="hinweis">Scan: in der Dateien-App „Dokumente scannen“, dann hier
+    „Foto / PDF anhängen“ → Datei auswählen. Fotos werden verkleinert.</p>
+  <ul id="anhaengeListe"></ul>
+  <p class="hinweis" id="anhangHinweis" hidden>Mehrere Fotos werden am PC zu einem PDF zusammengefügt.</p>
+  <div class="fehler" id="anhangFehler"></div>
   <div class="fehler" id="formFehler"></div>
   <button id="speichern">Speichern</button>
   <button id="abbrechen" class="zweit" hidden>Bearbeiten abbrechen</button>
